@@ -1,8 +1,4 @@
-// =========================
-// ==== STUDENTS PART ======
-// =========================
 
-// ===== Load Students =====
 async function loadStudents() {
   try {
     const res = await fetch("api/getStudent.php");
@@ -36,7 +32,7 @@ async function loadStudents() {
       btn.addEventListener("click", async (e) => {
         const id = e.target.dataset.id;
         if (confirm("Delete this student?")) {
-          const res = await fetch("/apideleteStudent.php", {
+          const res = await fetch("api/deleteStudent.php", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id })
@@ -61,7 +57,6 @@ async function loadStudents() {
   }
 }
 
-// ===== Show Add Student Modal =====
 function showAddStudentForm() {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -118,7 +113,7 @@ function showEditStudentForm(student) {
     <label>Name:</label>
     <input type="text" name="name" value="${student.Name}" required>
     <label>Program ID:</label>
-    <input type="text" name="program" value="${student.Program_id}" required>
+    <input type="text" name="program_id" value="${student.Program_id}" required>
     <label>Allowance:</label>
     <input type="number" name="allowance" value="${student.Allowance}" step="0.01" required>
     <button type="submit">Update</button>
@@ -135,21 +130,38 @@ function showEditStudentForm(student) {
     const studentData = {
       id: student.Stud_id,
       name: form.name.value.trim(),
-      program: form.program.value.trim(),
+      program_id: form.program_id.value.trim(),
       allowance: form.allowance.value.trim()
     };
-    try {
-      const res = await fetch("api/editStudent.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(studentData)
-      });
-      const result = await res.json();
-      if (result.success) {
-        modal.remove();
-        loadStudents();
-      } else alert(result.message);
-    } catch (err) { console.error(err); }
+   try {
+  const res = await fetch("api/editStudent.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(studentData)
+  });
+
+  let result;
+  try {
+    result = await res.json();
+  } catch (err) {
+    const text = await res.text();  
+    console.error("Server error, raw response:", text);
+    alert("Server error:\n" + text);
+    return; // stop execution
+  }
+
+  if (result.success) {
+    modal.remove();
+    loadStudents();
+  } else {
+    alert(result.message);
+  }
+} catch (err) {
+  console.error("Network or fetch error:", err);
+  alert("Network error. Check console for details.");
+}
+
+
   });
 }
 
@@ -157,11 +169,6 @@ function attachAddStudentBtn() {
   const btn = document.getElementById("newStudentForm");
   if (btn) btn.addEventListener("click", showAddStudentForm);
 }
-
-
-// =========================
-// ==== PROGRAMS PART ======
-// =========================
 
 async function loadPrograms() {
   try {
@@ -219,7 +226,6 @@ async function loadPrograms() {
   }
 }
 
-// ===== Show Add Program Modal =====
 async function showAddProgramForm() {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -287,7 +293,6 @@ async function showAddProgramForm() {
   });
 }
 
-// ===== Show Edit Program Modal =====
 async function showEditProgramForm(program) {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -345,7 +350,6 @@ async function showEditProgramForm(program) {
   });
 }
 
-// ===== Show Add Institute Modal =====
 function showAddInstituteForm() {
   return new Promise((resolve) => {
     const modal = document.createElement("div");
@@ -396,11 +400,6 @@ function attachAddProgramBtn() {
   const btn = document.getElementById("newProgramForm");
   if (btn) btn.addEventListener("click", showAddProgramForm);
 }
-
-
-// ===============================
-// ==== YEARS & SEMESTERS PART ===
-// ===============================
 
 async function loadYearsAndSemesters() {
   try {
@@ -622,7 +621,6 @@ async function loadSubjects() {
   }
 }
 
-// ===== Show Add Subject Modal =====
 async function showAddSubjectForm() {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -685,7 +683,7 @@ async function showAddSubjectForm() {
   });
 }
 
-// ===== Show Edit Subject Modal =====
+
 async function showEditSubjectForm(subject) {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -754,13 +752,10 @@ function attachAddSubjectBtn() {
   if (btn) btn.addEventListener("click", showAddSubjectForm);
 }
 
-// =========================
-// ==== ENROLLMENT PART =====
-// =========================
 
 async function loadEnrollments() {
   try {
-    const res = await fetch("api/getEnrolledStudents.php"); // you need this API
+    const res = await fetch("api/getEnrolledStudents.php"); 
     if (!res.ok) throw new Error("HTTP error " + res.status);
 
     const data = await res.json();
@@ -819,7 +814,6 @@ async function loadEnrollments() {
   }
 }
 
-// ===== Show Add Enrollment Modal =====
 async function showAddEnrollmentForm() {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -888,7 +882,6 @@ async function showAddEnrollmentForm() {
   });
 }
 
-// ===== Show Edit Enrollment Modal =====
 async function showEditEnrollmentForm(enrollment) {
   const modal = document.createElement("div");
   modal.className = "modal";
@@ -962,22 +955,18 @@ function attachAddEnrollmentBtn() {
   if (btn) btn.addEventListener("click", showAddEnrollmentForm);
 }
 
-
-
-// =========================
-// ==== NAVIGATION =========
-// =========================
-
-document.querySelectorAll("header a").forEach(link => {
+document.querySelectorAll(".sidebar a").forEach(link => {
   link.addEventListener("click", (e) => {
     e.preventDefault();
     const page = link.dataset.page;
-    const content = document.getElementById("content");
+    const content = document.getElementById("main-content");
+
+    
 
     if (page === "students") {
       content.innerHTML = `
         <h1 class="page-title">Students</h1>
-        <button id="newStudentForm">Add Student +</button>
+        <button id="newStudentForm">Add Student</button>
         <table id="studentTable" border="1" style="border-collapse: collapse; width: 100%;">
           <thead>
             <tr>
@@ -997,7 +986,7 @@ document.querySelectorAll("header a").forEach(link => {
     } else if (page === "programs") {
       content.innerHTML = `
         <h1 class="page-title">Programs</h1>
-        <button id="newProgramForm">Add Program +</button>
+        <button id="newProgramForm">Add Program</button>
         <table id="programTable" border="1" style="border-collapse: collapse; width: 100%;">
           <thead>
             <tr>
@@ -1015,7 +1004,7 @@ document.querySelectorAll("header a").forEach(link => {
     } else if (page === "years") {
       content.innerHTML = `
         <h1 class="page-title">Years & Semesters</h1>
-        <button id="newYearForm">Add Year & Semester +</button>
+        <button id="newYearForm">Add Year & Semester</button>
         <table id="yearSemTable" border="1" style="border-collapse: collapse; width: 100%;">
           <thead>
             <tr>
@@ -1035,7 +1024,7 @@ document.querySelectorAll("header a").forEach(link => {
     } else if (page === "subjects") {
       content.innerHTML = `
         <h1 class="page-title">Subjects</h1>
-        <button id="newSubjectForm">Add Subject +</button>
+        <button id="newSubjectForm">Add Subject</button>
         <table id="subjectTable" border="1" style="border-collapse: collapse; width: 100%;">
           <thead>
             <tr>
@@ -1051,7 +1040,7 @@ document.querySelectorAll("header a").forEach(link => {
       loadSubjects();
       attachAddSubjectBtn();
       
-    } else if (page === "Enrollments") {
+    } else if (page === "enrollments") {
   content.innerHTML = `
     <h1 class="page-title">Enrollment</h1>
     <button id="newEnrollmentForm"> Enroll Students</button>
@@ -1079,5 +1068,5 @@ else {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.querySelector('header a[data-page="students"]').click();
+  document.querySelector('.sidebar a[data-page="students"]').click();
 }); 

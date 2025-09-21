@@ -10,11 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $input = json_decode(file_get_contents("php://input"), true);
 
-$id = $input['id'] ?? '';
-$name = $input['name'] ?? '';
-$allowance = $input['allowance'] ?? '';
+$id         = $input['id'] ?? '';
+$name       = $input['name'] ?? '';
+$program_id = $input['program_id'] ?? '';
+$allowance  = $input['allowance'] ?? '';
 
-if (!$id || !$name || $allowance === '') {
+if (!$id || !$name || !$program_id || $allowance === '') {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'All fields required']);
     exit;
@@ -22,13 +23,15 @@ if (!$id || !$name || $allowance === '') {
 
 try {
     $sql = "UPDATE student_tbl 
-            SET Name = :name, Allowance = :allowance 
-            WHERE Stud_id = :id";
-    $stmt = $conn->prepare($sql);
+            SET name = :name, program_id = :program_id, allowance = :allowance
+            WHERE stud_id = :id";
+
+    $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        ':id' => $id,
-        ':name' => $name,
-        ':allowance' => $allowance
+        ':name'       => $name,
+        ':program_id' => $program_id,
+        ':allowance'  => $allowance,
+        ':id'         => $id
     ]);
 
     echo json_encode(['success' => true, 'message' => 'Student updated']);

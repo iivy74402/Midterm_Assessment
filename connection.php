@@ -1,7 +1,7 @@
 <?php
 // Database credentials
 $host = "127.0.0.1";   
-$db   = "enrollment_db";  
+$db   = "enrollment_database";  
 $user = "root";       
 $pass = "";            
 
